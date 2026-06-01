@@ -66,6 +66,26 @@ def test_bash_pattern(built_image: str) -> None:
     assert "ok" in r.stdout
 
 
+def test_default_runtime_workdir_is_opt_data(built_image: str) -> None:
+    """Default container cwd should stay at the runtime home volume."""
+    r = subprocess.run(
+        ["docker", "run", "--rm", built_image, "sh", "-c", "pwd"],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert r.returncode == 0
+    assert r.stdout.strip() == "/opt/data"
+
+
+def test_explicit_workdir_is_preserved(built_image: str) -> None:
+    """``docker run -w`` must survive the wrapper startup path."""
+    r = subprocess.run(
+        ["docker", "run", "--rm", "-w", "/tmp", built_image, "sh", "-c", "pwd"],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert r.returncode == 0
+    assert r.stdout.strip() == "/tmp"
+
+
 def test_container_exit_code_matches_inner_exit(built_image: str) -> None:
     """The container exit code must match the inner process's exit code.
 

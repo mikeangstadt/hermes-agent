@@ -25,9 +25,11 @@ drop() { [ "$(id -u)" = 0 ] && set -- s6-setuidgid hermes "$@"; exec "$@"; }
 # to the hermes user's home before dropping privileges so libraries that
 # resolve paths via $HOME (e.g. discord lockfile under XDG_STATE_HOME)
 # don't try to write to /root.
+#
+# Do not change cwd here. The image's runtime WORKDIR is /opt/data, and
+# an explicit `docker run -w ...` should be preserved instead of getting
+# clobbered by the wrapper.
 export HOME=/opt/data
-
-cd /opt/data
 # shellcheck disable=SC1091
 . /opt/hermes/.venv/bin/activate
 
